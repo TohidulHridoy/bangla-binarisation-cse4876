@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+data/*
+!data/splits/
+!data/README.md
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+.ipynb_checkpoints/
+data/cache/
+data/numta/

@@ -1,0 +1,22 @@
+{
+  "name": "exp02_pre_gray_histeq",
+  "preprocessing": "gray_histeq",
+  "model": "smallcnn",
+  "group_seed": 0,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "canvas": 180,
+  "max_per_source": 6000,
+  "n_classes": 10,
+  "epochs": 12,
+  "batch": 128,
+  "lr": 0.001,
+  "max_lr": 0.003,
+  "weight_decay": 0.01,
+  "note": "Preprocessing ablation: SmallCNN fixed, input = gray_histeq."
+}

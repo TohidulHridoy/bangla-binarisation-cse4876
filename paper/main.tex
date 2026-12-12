@@ -1,0 +1,145 @@
+% IEEE conference paper, CSE-4876 final project.
+% Tables and figures come from paper/generated/, written by scripts/make_tables.py and
+% scripts/analyse_results.py. Never type a result number by hand: copy it from those files.
+% Lines marked  \todo{...}  must be filled in from paper/generated/ after the full run.
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{url}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+
+\begin{document}
+
+\title{Does Binarisation Help Bangla Handwritten Digit\\Recognition on Unseen Sources?}
+
+\author{
+\IEEEauthorblockN{Tohidul Islam Hridoy, Fahim Shariar, Md. Amran Chowdhury}
+\IEEEauthorblockA{Department of Computer Science and Engineering\\
+International Islamic University Chittagong, Bangladesh\\
+Supervised by: Monir Ahmad}}
+
+\maketitle
+
+\begin{abstract}
+\todo{Write last, about 150 words, no citations.}
+Context: Bangla handwritten digit recognisers are trained and tested on images from the same collections.
+Gap: whether binarising the image helps a CNN when the test images come from a collection it has never seen has not been measured.
+What we did: on the five labelled sources of NumtaDB, split by source, we compare three baselines and a small CNN fed with grayscale, contrast-enhanced and five binarised inputs, over five seeds.
+Result: \todo{our method X\% vs grayscale Y\%, $p=$; best/worst binariser; what did not help}.
+So what: \todo{one sentence}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Bangla handwriting, binarisation, Otsu, domain shift, NumtaDB, preprocessing ablation
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+Automatic reading of handwritten Bangla digits is needed for forms, postal codes and bank documents in a language with more than 200 million speakers. Public datasets such as NumtaDB~\cite{alam2018numtadb} and BanglaLekha-Isolated~\cite{biswas2017banglalekha} made convolutional neural networks (CNNs) the standard tool, and recent models report very high accuracy~\cite{shibly2021ensemble,islam2022ratnet,raquib2024vashanet,saha2024banglanet}.
+
+These numbers are almost always measured on test images drawn from the same collections as the training images. NumtaDB, however, is assembled from several independent collections with different forms, pens, scanners and contributors~\cite{alam2018numtadb}. A deployed recogniser will meet new paper and new scanners. A network that has learned the paper texture or contrast of its training collections, a form of shortcut learning~\cite{geirhos2020shortcut}, may fail exactly there.
+
+Binarisation, setting every pixel to ink or paper with a threshold, is the classical way to remove such appearance differences before recognition~\cite{otsu1979threshold,sauvola2000adaptive}. It is also often skipped in modern pipelines, and earlier NumtaDB work reported a large gain from a preprocessing pipeline without isolating the threshold step~\cite{paul2020numtadb}. We therefore ask: \emph{when the test digits come from sources never seen in training, does binarising the image before a small CNN give higher accuracy than grayscale input?} The answer could be no: the CNN may learn to ignore appearance by itself, or thresholding may delete strokes it needs.
+
+Our contributions are:
+\begin{enumerate}
+\item A source-grouped evaluation of NumtaDB in which every collection lies entirely in training or in test, enforced by an assertion in code.
+\item A comparison of three baselines (trivial, classical and a published ResNet-18) with a small CNN, all run by us on the same split over five seeds.
+\item A preprocessing ablation drawn from the course (contrast stretching, histogram equalisation, CLAHE, median filtering, five binarisers and morphology), a component ablation of our method, and a failure analysis of its 50 most confident errors.
+\end{enumerate}
+
+%=====================================================================
+\section{Related Work}
+%=====================================================================
+\subsection{Bangla handwritten character and digit recognition}
+Datasets such as NumtaDB~\cite{alam2018numtadb}, BanglaLekha-Isolated~\cite{biswas2017banglalekha} and the Bengali.AI grapheme set~\cite{alam2021graphemes} enabled a long series of CNN models, from ensembles~\cite{shibly2021ensemble,saha2024banglanet} and residual-attention networks~\cite{islam2022ratnet} to lightweight CNNs~\cite{asraful2023cnn,opu2024lightweight}, deep CNNs~\cite{raquib2024vashanet,alfaz2026compounddensenet}, transfer learning~\cite{karim2022transfer,islam2023pretrained} and vision transformers~\cite{chowdhury2024bornovit}. These works compare architectures; they evaluate on random or provided splits within one collection, and they rarely vary preprocessing. They therefore cannot tell whether an input representation helps on images from a new collection.
+
+\subsection{Binarisation and its effect on recognition}
+Classical binarisers choose one global threshold~\cite{ridler1978picture,otsu1979threshold} or a local threshold from the mean and standard deviation of a window~\cite{niblack1986introduction,sauvola2000adaptive}; learned binarisers now lead document benchmarks~\cite{souibgui2022docentr,mondal2023semantic,sukesh2022fair}. Most binarisation studies are scored with pixel metrics, not with recognition accuracy. Studies that do measure recognition disagree: binarisation helps OCR of photographed identity documents~\cite{sanchez2023identity}, grayscale input works better for historical printed lines~\cite{liebl2020crnn}, and on MNIST its effect depends on the threshold~\cite{kayumov2022binarization}. For Bangla digits, Surinta et al.~\cite{surinta2013comparison} compared binarisers visually, and Paul~\cite{paul2020numtadb} reported the gain of a whole pipeline. None of these isolates binarisation for Bangla digits from unseen sources.
+
+\subsection{Shortcut learning, domain shift and leakage}
+Deep networks readily exploit cues that are correlated with the label in the training data but not in deployment~\cite{geirhos2020shortcut}. Domain generalisation studies training on some domains and testing on unseen ones~\cite{zhou2023domain}, and splits that let related samples straddle train and test inflate reported results~\cite{kapoor2023leakage}. We apply this lens to a preprocessing question: the collection is the domain, and the split is by collection.
+
+%=====================================================================
+\section{Methodology}
+%=====================================================================
+\subsection{Data and split}
+We use the five labelled training sources of NumtaDB~\cite{alam2018numtadb} (Table~\ref{tab:data}): a (BHDDB), b (B101DB), c (OngkoDB), d (ISRT/DU) and e (the digits of BanglaLekha-Isolated, already binarised with light ink on a dark background). At most 6{,}000 images per source are sampled once with a fixed random state. Pixel-identical duplicates are kept once and images that occur with two labels are removed. The split unit is the \emph{source}: the template's \texttt{make\_splits.py} shuffles the five sources with our group seed (\todo{seed}), assigns three to training and two to testing, and asserts that no source appears on both sides. With our seed, training uses sources \todo{c, d, e} and testing uses \todo{a, b}. All ten classes are nearly balanced in every source (Table~\ref{tab:data}).
+
+\subsection{Preprocessing}
+Each image is scaled so its longer side is 180 pixels (INTER\_AREA when shrinking) and padded to a square with the median border value. Every input variant is built from four steps that can be removed one at a time:
+\begin{itemize}
+\item \emph{Polarity correction (P).} If more than half of the 4-pixel border lies below the image's Otsu threshold, the page is dark and the image is inverted.
+\item \emph{Enhancement (E).} Percentile contrast stretch (1st--99th), global histogram equalisation, CLAHE (clip limit 2, $8\times8$ tiles) or a $3\times3$ median filter.
+\item \emph{Binarisation (B).} Global iterative threshold~\cite{ridler1978picture}; Otsu~\cite{otsu1979threshold}; Niblack, $t=m-0.2\,s$~\cite{niblack1986introduction}; Sauvola, $t=m\,[1+0.2(s/128-1)]$~\cite{sauvola2000adaptive}; adaptive Gaussian mean minus 10, with a $41\times41$ window for the three local methods; and a fixed threshold of 127 after a median filter, as in~\cite{paul2020numtadb}. Optional morphology applies a $3\times3$ cross opening then closing.
+\item \emph{Resize (R).} INTER\_AREA to $64\times64$; binary masks are re-thresholded at 0.5 so they stay binary.
+\end{itemize}
+In every variant the ink is bright on a dark background. All parameters were fixed before any test result was seen.
+
+\subsection{Models}
+\emph{Trivial baseline:} the majority training class. \emph{Classical baseline:} Otsu-binarised images downsampled to $16\times16$ with INTER\_AREA and classified by multinomial logistic regression. \emph{Published baseline:} ResNet-18~\cite{he2016resnet} with ImageNet weights, the grayscale channel copied to three channels, fine-tuned end to end. \emph{Our method:} polarity correction, Otsu, INTER\_AREA resize with re-threshold, and SmallCNN, four blocks of $3\times3$ convolution, batch normalisation, ReLU and $2\times2$ max-pooling (32, 64, 128, 128 channels), dropout 0.3 and a linear layer (0.26\,M parameters).
+
+\subsection{Training and evaluation}
+Inputs are standardised per pixel with the mean and standard deviation of the training split only, and clipped to $[-5,5]$. The CNNs are trained for 12 epochs with batch size 128, AdamW~\cite{loshchilov2019adamw} (learning rate $10^{-3}$, weight decay $10^{-2}$) and a one-cycle schedule with a maximum learning rate of $3\times10^{-3}$; the final-epoch model is evaluated, so no test-based model selection occurs. Every configuration runs with seeds 0--4. We report accuracy and macro-F1, the unweighted mean of per-class F1 $=2PR/(P+R)$, as mean $\pm$ standard deviation over seeds, and compare each configuration with our method by a paired $t$-test over seeds. For failure analysis we take the 50 most confident errors of our method (seed 0), measure ink fraction, bounding-box size, border contact and connected components of each input, assign each error to one group, and check every image by eye. All code, configurations and per-run results are public.\footnote{\url{https://github.com/<user>/<repo>} \todo{add link}}
+
+\input{generated/tables.tex}
+
+%=====================================================================
+\section{Results and Discussion}
+%=====================================================================
+\subsection{Main results}
+\todo{Table~\ref{tab:main}. Majority = X\% (sanity check: 10 classes). Classical baseline. ResNet-18 grayscale vs.\ ResNet-18 + Otsu. Ours $\pm$ SD and $p$ against each. Say whether the claim holds, in numbers.}
+
+\subsection{Preprocessing ablation}
+\todo{Table~\ref{tab:pre} and Fig.~\ref{fig:ablation}. Raw vs.\ polarity-fixed grayscale. Do contrast stretch, hist-eq, CLAHE, median close the gap? Spread among the five binarisers vs.\ seed SD: can they be ranked? Morphology effect. Fixed threshold 127.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{generated/fig_ablation.pdf}
+\caption{Preprocessing ablation on the unseen test sources (SmallCNN fixed; mean $\pm$ SD over five seeds). Dashed line: grayscale. Orange: our method.}
+\label{fig:ablation}
+\end{figure}
+
+\subsection{Component ablation}
+\todo{Table~\ref{tab:abl}: what each step of our method is worth; polarity correction matters because source e is inverted.}
+
+\subsection{Per-source results}
+\todo{Table~\ref{tab:src}: is the gain the same on both test sources?}
+
+\subsection{Failure analysis}
+\todo{Counts from stats.txt, checked by eye: small/faint, cut by border, broken strokes, look-alike shapes. Most frequent confusion pairs. Fig.~\ref{fig:conf} and Fig.~\ref{fig:fail}.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{generated/fig_confusion.pdf}
+\caption{Confusion matrices summed over five seeds: grayscale input (left) and our method (right). Off-diagonal cells are errors; the diagonal is gray.}
+\label{fig:conf}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{generated/fig_failures.png}
+\caption{The 50 most confident errors of our method (seed 0): true$\to$predicted digit and assigned group.}
+\label{fig:fail}
+\end{figure}
+
+\subsection{What did not work}
+\todo{Report the variants that did not help, honestly.}
+
+%=====================================================================
+\section{Conclusion}
+%=====================================================================
+\todo{What we found, in numbers.}
+
+\emph{Limitations.} NumtaDB has only five labelled sources, so our test set covers two collections from one group seed; another seed would test different sources. The sample is capped at 6{,}000 images per source. We used one input size, no augmentation and no bounding-box cropping, and did not tune the binariser parameters. Source e was binarised by its creators, so binarisation cannot change it. \todo{add what the failure analysis shows}
+
+\section*{Use of AI}
+We used an AI assistant (Claude) to help write code and to improve the English of this report. All experiments were run by the authors; every number comes from the files in the repository's \texttt{results/} folder.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,22 @@
+{
+  "name": "exp03_abl_otsu_32px",
+  "preprocessing": "otsu_32px",
+  "model": "smallcnn",
+  "group_seed": 0,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "canvas": 180,
+  "max_per_source": 6000,
+  "n_classes": 10,
+  "epochs": 12,
+  "batch": 128,
+  "lr": 0.001,
+  "max_lr": 0.003,
+  "weight_decay": 0.01,
+  "note": "Component ablation of our method: 32x32 input instead of 64x64."
+}

@@ -1,0 +1,23 @@
+{
+  "name": "exp00_resnet18",
+  "preprocessing": "gray",
+  "model": "resnet18",
+  "pretrained": true,
+  "group_seed": 0,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "canvas": 180,
+  "max_per_source": 6000,
+  "n_classes": 10,
+  "epochs": 12,
+  "batch": 128,
+  "lr": 0.001,
+  "max_lr": 0.003,
+  "weight_decay": 0.01,
+  "note": "Published baseline: ResNet-18 (He et al., 2016), ImageNet weights, fine-tuned on grayscale."
+}
