@@ -2,7 +2,7 @@
 
 **Course:** CSE-4876 Pattern Recognition and Image Processing Lab, Section 8DM, IIUC
 **Group:** Tohidul Islam Hridoy (ID: C231134), Fahim Shariar (ID: C231131), Md. Amran Chowdhury (ID: C231125)
-**Supervisor:** Monir Ahmad
+**Supervisor:** Md Sadman Hafiz
 **Topic:** Project 3 from *Twenty Model-Building Projects*: *Binarisation choice in Bangla handwritten character recognition*
 **Group seed:** `514`
 
