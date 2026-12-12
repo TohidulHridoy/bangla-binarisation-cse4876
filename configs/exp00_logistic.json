@@ -2,7 +2,7 @@
   "name": "exp00_logistic",
   "preprocessing": "otsu",
   "model": "logistic",
-  "group_seed": 0,
+  "group_seed": 514,
   "seeds": [
     0,
     1,

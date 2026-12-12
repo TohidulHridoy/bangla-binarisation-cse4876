@@ -10,8 +10,8 @@ arXiv:1806.02452). Downloaded from Kaggle: <https://www.kaggle.com/datasets/Beng
 `src/dataset.py` downloads it automatically with `kagglehub` on first use. To use a copy you
 downloaded yourself, unzip it and set `NUMTA_DIR=/path/to/it` (or put it in `data/numta/`).
 
-* **Licence:** _(open the Kaggle page, copy the licence shown there, and write it here)_
-* **Downloaded:** _(date)_
+* **Licence:** CC BY-SA 4.0 (as shown on the Kaggle dataset page)
+* **Downloaded:** 12 December 2026, with `kagglehub` on Google Colab
 
 ## What we use
 

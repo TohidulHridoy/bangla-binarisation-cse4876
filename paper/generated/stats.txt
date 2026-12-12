@@ -1,0 +1,63 @@
+Paired t-tests against exp01_ours (accuracy, %-points, same seeds)
+  exp00_logistic               diff  -60.53  sd 0.06  p = 2.4e-13  (n=5)
+  exp00_majority               diff  -88.51  sd 0.06  p = 5.2e-14  (n=5)
+  exp00_resnet18               diff   +0.59  sd 0.10  p = 0.00021  (n=5)
+  exp02_pre_adaptive           diff   -0.19  sd 0.07  p = 0.0039  (n=5)
+  exp02_pre_adaptive_morph     diff   -0.13  sd 0.10  p = 0.042  (n=5)
+  exp02_pre_fixed127           diff   -2.16  sd 0.19  p = 1.5e-05  (n=5)
+  exp02_pre_global             diff   -0.02  sd 0.08  p = 0.55  (n=5)
+  exp02_pre_gray               diff   -0.74  sd 0.14  p = 0.00029  (n=5)
+  exp02_pre_gray_clahe         diff   -0.48  sd 0.15  p = 0.0019  (n=5)
+  exp02_pre_gray_histeq        diff  -29.52  sd 0.90  p = 2.1e-07  (n=5)
+  exp02_pre_gray_median        diff   -0.79  sd 0.11  p = 9.4e-05  (n=5)
+  exp02_pre_gray_stretch       diff   -0.70  sd 0.12  p = 0.0002  (n=5)
+  exp02_pre_niblack            diff   -1.15  sd 0.20  p = 0.00022  (n=5)
+  exp02_pre_niblack_morph      diff   -1.20  sd 0.06  p = 1.2e-06  (n=5)
+  exp02_pre_otsu_morph         diff   -0.05  sd 0.06  p = 0.15  (n=5)
+  exp02_pre_raw                diff   -0.64  sd 0.12  p = 0.00031  (n=5)
+  exp02_pre_sauvola            diff   -0.09  sd 0.04  p = 0.0062  (n=5)
+  exp03_abl_otsu_32px          diff   -1.99  sd 0.07  p = 2.9e-07  (n=5)
+  exp03_abl_otsu_nearest       diff   -0.03  sd 0.08  p = 0.52  (n=5)
+  exp03_abl_otsu_nopolarity    diff   -0.13  sd 0.15  p = 0.14  (n=5)
+  exp03_abl_otsu_soft          diff   +0.17  sd 0.08  p = 0.0068  (n=5)
+  exp04_resnet18_otsu          diff   +0.52  sd 0.08  p = 0.00015  (n=5)
+
+Accuracy per test source (mean +- SD over seeds)
+  exp00_logistic               b 33.15+-0.00  d 38.47+-0.00
+  exp00_majority               b 10.39+-0.00  d 10.18+-0.00
+  exp00_resnet18               b 97.92+-0.49  d 99.38+-0.04
+  exp01_ours                   b 96.80+-0.34  d 98.81+-0.05
+  exp02_pre_adaptive           b 96.63+-0.56  d 98.62+-0.08
+  exp02_pre_adaptive_morph     b 96.63+-0.69  d 98.68+-0.08
+  exp02_pre_fixed127           b 93.09+-0.38  d 96.74+-0.16
+  exp02_pre_global             b 96.74+-0.22  d 98.79+-0.04
+  exp02_pre_gray               b 95.67+-0.49  d 98.10+-0.11
+  exp02_pre_gray_clahe         b 95.62+-0.58  d 98.37+-0.14
+  exp02_pre_gray_histeq        b 54.66+-1.39  d 70.04+-0.84
+  exp02_pre_gray_median        b 96.07+-0.44  d 98.02+-0.12
+  exp02_pre_gray_stretch       b 97.08+-0.22  d 98.05+-0.15
+  exp02_pre_niblack            b 87.87+-0.63  d 98.12+-0.14
+  exp02_pre_niblack_morph      b 89.38+-0.48  d 97.98+-0.09
+  exp02_pre_otsu_morph         b 96.97+-0.60  d 98.75+-0.07
+  exp02_pre_raw                b 96.69+-0.33  d 98.14+-0.14
+  exp02_pre_sauvola            b 96.57+-0.28  d 98.73+-0.03
+  exp03_abl_otsu_32px          b 94.33+-0.37  d 96.85+-0.04
+  exp03_abl_otsu_nearest       b 97.36+-0.38  d 98.75+-0.06
+  exp03_abl_otsu_nopolarity    b 97.02+-0.46  d 98.67+-0.09
+  exp03_abl_otsu_soft          b 97.58+-0.49  d 98.95+-0.07
+  exp04_resnet18_otsu          b 97.70+-0.37  d 99.31+-0.07
+
+Dataset: per source
+  a BHDDB        n= 6000  split=train  per class min 568 max 628
+  b B101DB       n=  356  split=test  per class min 34 max 37
+  c OngkoDB      n= 6000  split=train  per class min 570 max 641
+  d ISRT/DU      n= 6000  split=test  per class min 568 max 630
+  e BanglaLekha  n= 5998  split=train  per class min 567 max 636
+  all classes: [2485, 2492, 2439, 2457, 2447, 2397, 2382, 2392, 2445, 2418]
+  train 17998 / val 0 / test 6356 images
+
+Failure analysis: 85 errors of 6356 test images (seed 0); 50 most confident:
+  clean shape, confused with a look-alike digit    24
+  small or faint digit                             20
+  digit cut by the cell border                      6
+  most frequent (true, predicted) pairs: [((1, 9), 8), ((1, 4), 5), ((5, 4), 5), ((2, 8), 4), ((3, 4), 2)]

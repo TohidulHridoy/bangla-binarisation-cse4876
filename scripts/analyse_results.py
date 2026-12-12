@@ -13,9 +13,11 @@ dataset table and the failure images) and writes everything the paper needs to p
     failure_groups.csv     those 50 errors, their measured properties and group, for manual checking
 
     python scripts/analyse_results.py
+    python scripts/analyse_results.py --figures-only   (tables and figures from results/ only, no data needed)
 """
 import csv
 import json
+import sys
 from collections import defaultdict
 
 import cv2
@@ -29,7 +31,7 @@ OURS = "exp01_ours"
 
 NAMES = {
     "exp00_majority": "Majority class (trivial)",
-    "exp00_logistic": "Otsu + pixels + logistic reg. (classical)",
+    "exp00_logistic": "Otsu pixels + log.\\ reg.\\ (classical)",
     "exp00_resnet18": "ResNet-18, grayscale (published)",
     "exp04_resnet18_otsu": "ResNet-18 + Otsu",
     "exp01_ours": "SmallCNN + Otsu (ours)",
@@ -48,9 +50,9 @@ NAMES = {
     "exp02_pre_niblack_morph": "Niblack + morphology",
     "exp02_pre_adaptive_morph": "Adaptive + morphology",
     "exp03_abl_otsu_nopolarity": "-- polarity correction",
-    "exp03_abl_otsu_nearest": "-- INTER_AREA (nearest instead)",
+    "exp03_abl_otsu_nearest": "-- INTER_AREA (nearest)",
     "exp03_abl_otsu_soft": "-- re-threshold after resize",
-    "exp03_abl_otsu_32px": "-- 64 px input (32 px instead)",
+    "exp03_abl_otsu_32px": "-- 64 px (32 px instead)",
 }
 MAIN = ["exp00_majority", "exp00_logistic", "exp00_resnet18", "exp04_resnet18_otsu", OURS]
 PRE = ["exp02_pre_raw", "exp02_pre_gray", "exp02_pre_gray_stretch", "exp02_pre_gray_histeq",
@@ -124,7 +126,7 @@ for n in sorted(runs):
 tex = open(OUT / "tables.tex", "w")
 def table(label, caption, names, extra=True):
     names = have(names)
-    tex.write("\\begin{table}[t]\n\\centering\n\\caption{%s}\n\\label{tab:%s}\n" % (caption, label))
+    tex.write("\\begin{table}[t]\n\\centering\n\\footnotesize\\setlength{\\tabcolsep}{3pt}\n\\caption{%s}\n\\label{tab:%s}\n" % (caption, label))
     tex.write("\\begin{tabular}{lccc}\n\\hline\nMethod & Accuracy (\\%) & Macro-F1 (\\%) & $p$ \\\\\n\\hline\n")
     for n in names:
         name = NAMES.get(n, n).replace("_", "\\_")
@@ -139,41 +141,11 @@ table("main", "Main results on the unseen test sources. Mean $\\pm$ SD over %d s
 table("pre", "Preprocessing ablation with SmallCNN fixed. Only the input representation changes.", PRE)
 table("abl", "Component ablation: each row removes one step of our method.", ABL)
 
-tex.write("\\begin{table}[t]\n\\centering\n\\caption{Accuracy (\\%) per unseen test source.}\n\\label{tab:src}\n")
+tex.write("\\begin{table}[t]\n\\centering\n\\footnotesize\\setlength{\\tabcolsep}{3pt}\n\\caption{Accuracy (\\%) per unseen test source.}\n\\label{tab:src}\n")
 tex.write("\\begin{tabular}{l%s}\n\\hline\nMethod & %s \\\\\n\\hline\n" % ("c" * len(sources), " & ".join("Source %s" % s for s in sources)))
 for n in have(MAIN + ["exp02_pre_gray", "exp02_pre_gray_clahe", "exp02_pre_sauvola", "exp02_pre_adaptive"]):
     tex.write("%s & %s \\\\\n" % (NAMES.get(n, n), " & ".join("$%.1f \\pm %.1f$" % (v.mean(), v.std()) for v in per_src[n].values())))
 tex.write("\\hline\n\\end{tabular}\n\\end{table}\n\n")
-
-# ---- dataset table (needs the data and the split) ------------------------------------------
-import sys
-sys.path.insert(0, str(ROOT / "src"))
-from dataset import load_data, SOURCES
-from preprocessing import apply_preprocessing, PREPROCESSING, fix_polarity, BINARISE
-
-cfg = json.load(open(ROOT / "configs" / ("%s.json" % OURS)))
-X, y, g, ids = load_data(cfg)
-split = json.load(open(ROOT / "data" / "splits" / "split.json"))
-side = np.full(len(y), "", dtype=object)
-for k in ("train", "val", "test"):
-    side[split[k]] = k
-ORIGIN = {"a": "BHDDB", "b": "B101DB", "c": "OngkoDB", "d": "ISRT/DU", "e": "BanglaLekha"}
-say("\nDataset: per source")
-tex.write("\\begin{table}[t]\n\\centering\n\\caption{Data used: NumtaDB training sources. The split unit is the source.}\n"
-          "\\label{tab:data}\n\\begin{tabular}{llrcl}\n\\hline\nSource & Origin & Images & Classes & Split \\\\\n\\hline\n")
-for k, s in enumerate(SOURCES):
-    m = g == k
-    if not m.any():
-        continue
-    sd = sorted(set(side[m]))
-    counts = np.bincount(y[m], minlength=10)
-    say("  %s %-12s n=%5d  split=%s  per class min %d max %d" % (s, ORIGIN[s], m.sum(), "/".join(sd), counts.min(), counts.max()))
-    tex.write("%s & %s & %d & %d--%d & %s \\\\\n" % (s, ORIGIN[s], m.sum(), counts.min(), counts.max(), "/".join(sd)))
-tex.write("\\hline\n\\end{tabular}\n\\end{table}\n")
-tex.close()
-cls = np.bincount(y, minlength=10)
-say("  all classes: %s" % cls.tolist())
-say("  train %d / val %d / test %d images" % (len(split["train"]), len(split["val"]), len(split["test"])))
 
 # ---- figures ---------------------------------------------------------------------------------
 import matplotlib
@@ -187,15 +159,22 @@ BLUE, ORANGE, SUB, GRID = "#257de0", "#f47230", "#666666", "#e6e6e6"
 names = have(PRE)
 if names:
     fig, ax = plt.subplots(figsize=(3.4, 0.22 * len(names) + 0.7))
-    yy = np.arange(len(names))
+    means = {n: arr(n, "accuracy").mean() for n in names}
+    lo = max(min(means.values()), np.percentile(list(means.values()), 25) - 2.5)   # zoom on the cluster
+    lo = np.floor(lo * 2) / 2
     for i, n in enumerate(names):
         v = arr(n, "accuracy")
         col = ORANGE if n == OURS else BLUE
+        if v.mean() < lo:                                      # off the scale: arrow and value
+            ax.annotate("%.1f%%" % v.mean(), xy=(lo, i), xytext=(lo + 0.35, i), va="center", fontsize=6.5,
+                        color=SUB, arrowprops=dict(arrowstyle="->", color=SUB, lw=0.8))
+            continue
         ax.errorbar(v.mean(), i, xerr=v.std(), fmt="o", ms=4, color=col, ecolor=col, capsize=2,
                     markeredgecolor="white", markeredgewidth=0.5)
     if "exp02_pre_gray" in runs:
         ax.axvline(arr("exp02_pre_gray", "accuracy").mean(), color=SUB, lw=0.8, ls=(0, (3, 2)))
-    ax.set_yticks(yy); ax.set_yticklabels([NAMES[n] for n in names]); ax.invert_yaxis()
+    ax.set_xlim(lo, max(means.values()) + 0.4)
+    ax.set_yticks(range(len(names))); ax.set_yticklabels([NAMES[n] for n in names]); ax.invert_yaxis()
     ax.set_xlabel("Accuracy on unseen sources (%)"); ax.grid(axis="x", color=GRID, lw=0.5); ax.set_axisbelow(True)
     plt.tight_layout(); plt.savefig(OUT / "fig_ablation.pdf"); plt.close()
 
@@ -224,6 +203,42 @@ if pair:
         a.set_xlabel("Predicted", fontsize=6.5)
     axs[0].set_ylabel("True", fontsize=6.5)
     plt.tight_layout(); plt.savefig(OUT / "fig_confusion.pdf"); plt.close()
+
+FIGURES_ONLY = "--figures-only" in sys.argv
+if FIGURES_ONLY:
+    tex.close()
+    log.close()
+    print("figures-only: wrote", OUT)
+    raise SystemExit
+
+# ---- dataset table (needs the data and the split) ------------------------------------------
+sys.path.insert(0, str(ROOT / "src"))
+from dataset import load_data, SOURCES
+from preprocessing import apply_preprocessing, PREPROCESSING, fix_polarity, BINARISE
+
+cfg = json.load(open(ROOT / "configs" / ("%s.json" % OURS)))
+X, y, g, ids = load_data(cfg)
+split = json.load(open(ROOT / "data" / "splits" / "split.json"))
+side = np.full(len(y), "", dtype=object)
+for k in ("train", "val", "test"):
+    side[split[k]] = k
+ORIGIN = {"a": "BHDDB", "b": "B101DB", "c": "OngkoDB", "d": "ISRT/DU", "e": "BanglaLekha"}
+say("\nDataset: per source")
+tex.write("\\begin{table}[t]\n\\centering\n\\footnotesize\\setlength{\\tabcolsep}{3pt}\n\\caption{Data used: NumtaDB training sources. The split unit is the source.}\n"
+          "\\label{tab:data}\n\\begin{tabular}{llrcl}\n\\hline\nSource & Origin & Images & Per class & Split \\\\\n\\hline\n")
+for k, s in enumerate(SOURCES):
+    m = g == k
+    if not m.any():
+        continue
+    sd = sorted(set(side[m]))
+    counts = np.bincount(y[m], minlength=10)
+    say("  %s %-12s n=%5d  split=%s  per class min %d max %d" % (s, ORIGIN[s], m.sum(), "/".join(sd), counts.min(), counts.max()))
+    tex.write("%s & %s & %d & %d--%d & %s \\\\\n" % (s, ORIGIN[s], m.sum(), counts.min(), counts.max(), "/".join(sd)))
+tex.write("\\hline\n\\end{tabular}\n\\end{table}\n")
+tex.close()
+cls = np.bincount(y, minlength=10)
+say("  all classes: %s" % cls.tolist())
+say("  train %d / val %d / test %d images" % (len(split["train"]), len(split["val"]), len(split["test"])))
 
 # ---- failure analysis: the 50 most confident errors of our method, seed 0 ------------------------
 if OURS in runs:

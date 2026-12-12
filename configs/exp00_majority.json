@@ -2,7 +2,7 @@
   "name": "exp00_majority",
   "preprocessing": "raw",
   "model": "majority",
-  "group_seed": 0,
+  "group_seed": 514,
   "seeds": [
     0,
     1,

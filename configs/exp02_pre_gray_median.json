@@ -2,7 +2,7 @@
   "name": "exp02_pre_gray_median",
   "preprocessing": "gray_median",
   "model": "smallcnn",
-  "group_seed": 0,
+  "group_seed": 514,
   "seeds": [
     0,
     1,

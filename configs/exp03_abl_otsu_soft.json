@@ -2,7 +2,7 @@
   "name": "exp03_abl_otsu_soft",
   "preprocessing": "otsu_soft",
   "model": "smallcnn",
-  "group_seed": 0,
+  "group_seed": 514,
   "seeds": [
     0,
     1,

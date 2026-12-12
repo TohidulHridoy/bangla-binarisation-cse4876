@@ -1,0 +1,103 @@
+\begin{table}[t]
+\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Main results on the unseen test sources. Mean $\pm$ SD over 5 seeds; $p$: paired $t$-test against our method.}
+\label{tab:main}
+\begin{tabular}{lccc}
+\hline
+Method & Accuracy (\%) & Macro-F1 (\%) & $p$ \\
+\hline
+Majority class (trivial) & $10.20 \pm 0.00$ & $1.85 \pm 0.00$ & $<$0.001 \\
+Otsu pixels + log.\ reg.\ (classical) & $38.17 \pm 0.00$ & $37.32 \pm 0.00$ & $<$0.001 \\
+ResNet-18, grayscale (published) & $99.30 \pm 0.05$ & $99.30 \pm 0.05$ & $<$0.001 \\
+ResNet-18 + Otsu & $99.22 \pm 0.07$ & $99.22 \pm 0.07$ & $<$0.001 \\
+\textbf{SmallCNN + Otsu (ours)} & $98.70 \pm 0.05$ & $98.70 \pm 0.05$ & -- \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Preprocessing ablation with SmallCNN fixed. Only the input representation changes.}
+\label{tab:pre}
+\begin{tabular}{lccc}
+\hline
+Method & Accuracy (\%) & Macro-F1 (\%) & $p$ \\
+\hline
+Raw (no polarity fix) & $98.06 \pm 0.14$ & $98.06 \pm 0.14$ & $<$0.001 \\
+Grayscale & $97.96 \pm 0.09$ & $97.96 \pm 0.09$ & $<$0.001 \\
+Grayscale + contrast stretch & $98.00 \pm 0.14$ & $98.00 \pm 0.14$ & $<$0.001 \\
+Grayscale + hist. equalisation & $69.18 \pm 0.85$ & $68.92 \pm 0.81$ & $<$0.001 \\
+Grayscale + CLAHE & $98.22 \pm 0.13$ & $98.21 \pm 0.13$ & 0.002 \\
+Grayscale + median 3x3 & $97.91 \pm 0.12$ & $97.90 \pm 0.12$ & $<$0.001 \\
+Median + fixed threshold 127 & $96.54 \pm 0.14$ & $96.53 \pm 0.14$ & $<$0.001 \\
+Global iterative & $98.68 \pm 0.02$ & $98.68 \pm 0.02$ & 0.548 \\
+\textbf{SmallCNN + Otsu (ours)} & $98.70 \pm 0.05$ & $98.70 \pm 0.05$ & -- \\
+Niblack & $97.55 \pm 0.15$ & $97.55 \pm 0.15$ & $<$0.001 \\
+Sauvola & $98.61 \pm 0.03$ & $98.61 \pm 0.03$ & 0.006 \\
+Adaptive Gaussian & $98.51 \pm 0.05$ & $98.51 \pm 0.05$ & 0.004 \\
+Otsu + morphology & $98.65 \pm 0.09$ & $98.65 \pm 0.09$ & 0.148 \\
+Niblack + morphology & $97.50 \pm 0.08$ & $97.50 \pm 0.08$ & $<$0.001 \\
+Adaptive + morphology & $98.57 \pm 0.10$ & $98.57 \pm 0.10$ & 0.042 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Component ablation: each row removes one step of our method.}
+\label{tab:abl}
+\begin{tabular}{lccc}
+\hline
+Method & Accuracy (\%) & Macro-F1 (\%) & $p$ \\
+\hline
+\textbf{SmallCNN + Otsu (ours)} & $98.70 \pm 0.05$ & $98.70 \pm 0.05$ & -- \\
+-- polarity correction & $98.57 \pm 0.10$ & $98.58 \pm 0.10$ & 0.141 \\
+-- INTER\_AREA (nearest) & $98.68 \pm 0.05$ & $98.67 \pm 0.04$ & 0.516 \\
+-- re-threshold after resize & $98.87 \pm 0.09$ & $98.87 \pm 0.09$ & 0.007 \\
+-- 64 px (32 px instead) & $96.71 \pm 0.03$ & $96.70 \pm 0.03$ & $<$0.001 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Accuracy (\%) per unseen test source.}
+\label{tab:src}
+\begin{tabular}{lcc}
+\hline
+Method & Source b & Source d \\
+\hline
+Majority class (trivial) & $10.4 \pm 0.0$ & $10.2 \pm 0.0$ \\
+Otsu pixels + log.\ reg.\ (classical) & $33.1 \pm 0.0$ & $38.5 \pm 0.0$ \\
+ResNet-18, grayscale (published) & $97.9 \pm 0.5$ & $99.4 \pm 0.0$ \\
+ResNet-18 + Otsu & $97.7 \pm 0.4$ & $99.3 \pm 0.1$ \\
+SmallCNN + Otsu (ours) & $96.8 \pm 0.3$ & $98.8 \pm 0.0$ \\
+Grayscale & $95.7 \pm 0.5$ & $98.1 \pm 0.1$ \\
+Grayscale + CLAHE & $95.6 \pm 0.6$ & $98.4 \pm 0.1$ \\
+Sauvola & $96.6 \pm 0.3$ & $98.7 \pm 0.0$ \\
+Adaptive Gaussian & $96.6 \pm 0.6$ & $98.6 \pm 0.1$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Data used: NumtaDB training sources. The split unit is the source.}
+\label{tab:data}
+\begin{tabular}{llrcl}
+\hline
+Source & Origin & Images & Per class & Split \\
+\hline
+a & BHDDB & 6000 & 568--628 & train \\
+b & B101DB & 356 & 34--37 & test \\
+c & OngkoDB & 6000 & 570--641 & train \\
+d & ISRT/DU & 6000 & 568--630 & test \\
+e & BanglaLekha & 5998 & 567--636 & train \\
+\hline
+\end{tabular}
+\end{table}

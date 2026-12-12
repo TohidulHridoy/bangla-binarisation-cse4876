@@ -3,7 +3,7 @@
   "preprocessing": "otsu",
   "model": "resnet18",
   "pretrained": true,
-  "group_seed": 0,
+  "group_seed": 514,
   "seeds": [
     0,
     1,

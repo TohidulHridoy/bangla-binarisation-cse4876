@@ -41,4 +41,5 @@ done
 mkdir -p paper/generated
 python scripts/make_tables.py | tee paper/generated/make_tables_output.txt
 python scripts/analyse_results.py
+python scripts/extra_tests.py
 python scripts/evaluate.py results/exp01_ours_seed0 | tee paper/generated/evaluate_exp01_ours_seed0.txt

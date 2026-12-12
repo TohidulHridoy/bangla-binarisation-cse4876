@@ -2,7 +2,7 @@
   "name": "exp02_pre_fixed127",
   "preprocessing": "fixed127",
   "model": "smallcnn",
-  "group_seed": 0,
+  "group_seed": 514,
   "seeds": [
     0,
     1,

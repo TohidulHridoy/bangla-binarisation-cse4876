@@ -1,7 +1,6 @@
 % IEEE conference paper, CSE-4876 final project.
 % Tables and figures come from paper/generated/, written by scripts/make_tables.py and
 % scripts/analyse_results.py. Never type a result number by hand: copy it from those files.
-% Lines marked  \todo{...}  must be filled in from paper/generated/ after the full run.
 \documentclass[conference]{IEEEtran}
 \usepackage{cite}
 \usepackage{amsmath,amssymb}
@@ -23,12 +22,7 @@ Supervised by: Monir Ahmad}}
 \maketitle
 
 \begin{abstract}
-\todo{Write last, about 150 words, no citations.}
-Context: Bangla handwritten digit recognisers are trained and tested on images from the same collections.
-Gap: whether binarising the image helps a CNN when the test images come from a collection it has never seen has not been measured.
-What we did: on the five labelled sources of NumtaDB, split by source, we compare three baselines and a small CNN fed with grayscale, contrast-enhanced and five binarised inputs, over five seeds.
-Result: \todo{our method X\% vs grayscale Y\%, $p=$; best/worst binariser; what did not help}.
-So what: \todo{one sentence}.
+Bangla handwritten digit recognisers are usually tested on images from the same collections they were trained on. We ask whether binarising the image before a convolutional network helps when the test digits come from collections never seen in training. On the five labelled sources of NumtaDB, split by source (training on three sources, testing on 6{,}356 images from the other two), we compare three baselines and a small CNN fed with 15 input representations, each over five seeds. Otsu binarisation raises the small CNN from 97.96\% to 98.70\% accuracy ($p<0.001$) and removes 36\% of its errors. Global, Otsu and Sauvola thresholds are within 0.1 points of each other, while Niblack, a fixed threshold of 127 and histogram equalisation (69.2\%) all hurt. For an ImageNet-pretrained ResNet-18, binarisation gives no gain (99.30\% vs.\ 99.22\%, $p=0.24$). Binarisation is therefore worth using with a small network on unseen collections, but a larger pretrained network does not need it.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -67,7 +61,7 @@ Deep networks readily exploit cues that are correlated with the label in the tra
 \section{Methodology}
 %=====================================================================
 \subsection{Data and split}
-We use the five labelled training sources of NumtaDB~\cite{alam2018numtadb} (Table~\ref{tab:data}): a (BHDDB), b (B101DB), c (OngkoDB), d (ISRT/DU) and e (the digits of BanglaLekha-Isolated, already binarised with light ink on a dark background). At most 6{,}000 images per source are sampled once with a fixed random state. Pixel-identical duplicates are kept once and images that occur with two labels are removed. The split unit is the \emph{source}: the template's \texttt{make\_splits.py} shuffles the five sources with our group seed (\todo{seed}), assigns three to training and two to testing, and asserts that no source appears on both sides. With our seed, training uses sources \todo{c, d, e} and testing uses \todo{a, b}. All ten classes are nearly balanced in every source (Table~\ref{tab:data}).
+We use the five labelled training sources of NumtaDB~\cite{alam2018numtadb} (Table~\ref{tab:data}): a (BHDDB), b (B101DB), c (OngkoDB), d (ISRT/DU) and e (the digits of BanglaLekha-Isolated, already binarised with light ink on a dark background). At most 6{,}000 images per source are sampled once with a fixed random state. Pixel-identical duplicates are kept once and images that occur with two labels are removed. The split unit is the \emph{source}: the template's \texttt{make\_splits.py} shuffles the five sources with our group seed (514), assigns three to training and two to testing, and asserts that no source appears on both sides. With our seed, training uses sources a, c and e (17{,}998 images) and testing uses b and d (6{,}356 images, of which 6{,}000 come from d). All ten classes are nearly balanced in every source (Table~\ref{tab:data}).
 
 \subsection{Preprocessing}
 Each image is scaled so its longer side is 180 pixels (INTER\_AREA when shrinking) and padded to a square with the median border value. Every input variant is built from four steps that can be removed one at a time:
@@ -83,7 +77,7 @@ In every variant the ink is bright on a dark background. All parameters were fix
 \emph{Trivial baseline:} the majority training class. \emph{Classical baseline:} Otsu-binarised images downsampled to $16\times16$ with INTER\_AREA and classified by multinomial logistic regression. \emph{Published baseline:} ResNet-18~\cite{he2016resnet} with ImageNet weights, the grayscale channel copied to three channels, fine-tuned end to end. \emph{Our method:} polarity correction, Otsu, INTER\_AREA resize with re-threshold, and SmallCNN, four blocks of $3\times3$ convolution, batch normalisation, ReLU and $2\times2$ max-pooling (32, 64, 128, 128 channels), dropout 0.3 and a linear layer (0.26\,M parameters).
 
 \subsection{Training and evaluation}
-Inputs are standardised per pixel with the mean and standard deviation of the training split only, and clipped to $[-5,5]$. The CNNs are trained for 12 epochs with batch size 128, AdamW~\cite{loshchilov2019adamw} (learning rate $10^{-3}$, weight decay $10^{-2}$) and a one-cycle schedule with a maximum learning rate of $3\times10^{-3}$; the final-epoch model is evaluated, so no test-based model selection occurs. Every configuration runs with seeds 0--4. We report accuracy and macro-F1, the unweighted mean of per-class F1 $=2PR/(P+R)$, as mean $\pm$ standard deviation over seeds, and compare each configuration with our method by a paired $t$-test over seeds. For failure analysis we take the 50 most confident errors of our method (seed 0), measure ink fraction, bounding-box size, border contact and connected components of each input, assign each error to one group, and check every image by eye. All code, configurations and per-run results are public.\footnote{\url{https://github.com/<user>/<repo>} \todo{add link}}
+Inputs are standardised per pixel with the mean and standard deviation of the training split only, and clipped to $[-5,5]$. The CNNs are trained for 12 epochs with batch size 128, AdamW~\cite{loshchilov2019adamw} (learning rate $10^{-3}$, weight decay $10^{-2}$) and a one-cycle schedule with a maximum learning rate of $3\times10^{-3}$; the final-epoch model is evaluated, so no test-based model selection occurs. Every configuration runs with run seeds 0--4, which change only the training randomness (the split stays fixed by group seed 514), on an NVIDIA T4 GPU (Google Colab, PyTorch 2.14). We report accuracy and macro-F1, the unweighted mean of per-class F1 $=2PR/(P+R)$, as mean $\pm$ standard deviation over seeds, and compare each configuration with our method by a paired $t$-test over seeds. For failure analysis we take the 50 most confident errors of our method (run seed 0), measure ink fraction, bounding-box size, border contact and connected components of each input, assign each error to one group, and check every image by eye. All code, configurations and per-run results are public.\footnote{\url{https://github.com/TohidulHridoy/bangla-binarisation-cse4876}}
 
 \input{generated/tables.tex}
 
@@ -91,50 +85,50 @@ Inputs are standardised per pixel with the mean and standard deviation of the tr
 \section{Results and Discussion}
 %=====================================================================
 \subsection{Main results}
-\todo{Table~\ref{tab:main}. Majority = X\% (sanity check: 10 classes). Classical baseline. ResNet-18 grayscale vs.\ ResNet-18 + Otsu. Ours $\pm$ SD and $p$ against each. Say whether the claim holds, in numbers.}
+Table~\ref{tab:main} gives the three baselines and our method. The majority class reaches 10.20\% (macro-F1 1.85\%), as expected for ten balanced classes. The classical baseline, logistic regression on $16\times16$ Otsu pixels, reaches only 38.17\%; its standard deviation is zero because the solver is deterministic and the split is fixed. Our method reaches $98.70\pm0.05$\%. Our claim holds: the same SmallCNN fed with grayscale reaches $97.96\pm0.09$\% (Table~\ref{tab:pre}), so Otsu adds 0.74 points ($p<0.001$) and cuts the errors summed over five seeds from 648 to 413, a 36\% reduction (Fig.~\ref{fig:conf}). The published ResNet-18, however, is the best model at $99.30\pm0.05$\%, 0.59 points above ours ($p<0.001$), and for it binarisation brings nothing: $99.22\pm0.07$\% with Otsu ($-0.07$, $p=0.24$). Binarisation closes more than half of the gap between the small network and the pretrained one, but it does not replace capacity and pretraining.
 
 \subsection{Preprocessing ablation}
-\todo{Table~\ref{tab:pre} and Fig.~\ref{fig:ablation}. Raw vs.\ polarity-fixed grayscale. Do contrast stretch, hist-eq, CLAHE, median close the gap? Spread among the five binarisers vs.\ seed SD: can they be ranked? Morphology effect. Fixed threshold 127.}
+Table~\ref{tab:pre} and Fig.~\ref{fig:ablation} hold SmallCNN fixed and change only the input. Four binarisers beat grayscale: Otsu ($+0.74$), global iterative ($+0.72$), Sauvola ($+0.65$) and adaptive Gaussian ($+0.55$; all $p\le0.002$). Global and Otsu cannot be separated ($p=0.55$), and Sauvola is only 0.09 points lower, so the choice among them matters far less than the choice to binarise. Niblack falls \emph{below} grayscale ($-0.42$, $p=0.004$), consistent with the noise it creates on blank paper, and the fixed threshold of 127 after a median filter, the main step of the earlier NumtaDB pipeline~\cite{paul2020numtadb}, is the worst binariser at 96.54\% ($-1.43$ against grayscale), because faint strokes fall above the fixed level. Grayscale enhancement helps little: contrast stretching ($+0.04$, $p=0.68$) and median filtering ($-0.05$, $p=0.44$) change nothing, and CLAHE adds 0.25 points ($p=0.008$) but stays 0.48 below Otsu. Global histogram equalisation collapses to 69.18\%. Most of a digit image is blank paper, so equalisation stretches the paper's narrow band of grey levels over the full range and turns paper texture into high-contrast noise. Morphological cleaning gives no gain for any binariser (Otsu $-0.05$, $p=0.15$; adaptive $+0.06$, $p=0.20$; Niblack $-0.05$, $p=0.63$).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{generated/fig_ablation.pdf}
-\caption{Preprocessing ablation on the unseen test sources (SmallCNN fixed; mean $\pm$ SD over five seeds). Dashed line: grayscale. Orange: our method.}
+\caption{Preprocessing ablation on the unseen test sources (SmallCNN fixed; mean $\pm$ SD over five seeds). Dashed line: grayscale. Orange: our method. Histogram equalisation (69.2\%) lies off the scale.}
 \label{fig:ablation}
 \end{figure}
 
 \subsection{Component ablation}
-\todo{Table~\ref{tab:abl}: what each step of our method is worth; polarity correction matters because source e is inverted.}
+Table~\ref{tab:abl} removes one step of our method at a time. Halving the input to $32\times32$ costs 1.99 points ($p<0.001$), more than the difference between any two of the good binarisers. Polarity correction does not matter on this split ($-0.13$, $p=0.14$; and $+0.10$, $p=0.25$, for grayscale), because the inverted source e is in the training set, so the network sees both polarities, and both test sources are dark ink on light paper. Nearest-neighbour resizing changes nothing ($-0.03$, $p=0.52$). Removing the re-threshold after resizing \emph{improves} accuracy by 0.17 points ($p=0.007$): the grey edge pixels left by area interpolation carry sub-pixel stroke information. We had no validation set, so we report this rather than change our method after seeing the test result.
 
 \subsection{Per-source results}
-\todo{Table~\ref{tab:src}: is the gain the same on both test sources?}
+Source b is harder than d for every model (Table~\ref{tab:src}): our method reaches 96.8\% on b and 98.8\% on d, and grayscale 95.7\% and 98.1\%. Source b has only 356 images, so its standard deviations are about ten times larger, but the ranking of the methods is the same on both sources.
 
 \subsection{Failure analysis}
-\todo{Counts from stats.txt, checked by eye: small/faint, cut by border, broken strokes, look-alike shapes. Most frequent confusion pairs. Fig.~\ref{fig:conf} and Fig.~\ref{fig:fail}.}
+With run seed 0 our method makes 85 errors on 6{,}356 test images. Of its 50 most confident errors (Fig.~\ref{fig:fail}), 24 are clean shapes confused with a similar digit, 20 are small or faint digits (ink below 1.5\% of the image or a bounding box below 35\% of its side), six are cut by the cell border, and none has strokes broken by thresholding. The most frequent confusions are 1$\to$9 (8 cases), 1$\to$4 (5), 5$\to$4 (5) and 2$\to$8 (4); 1 and 9, and 5 and 4, differ in Bangla script mainly by a small loop or hook. On inspection, several of the most confident errors contain parts of two digits, apparently a neighbouring cell captured when the form was cut, so their label is ambiguous. Small digits are the clearest target for improvement: cropping each digit to its bounding box before resizing would enlarge them, which we did not do.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{generated/fig_confusion.pdf}
-\caption{Confusion matrices summed over five seeds: grayscale input (left) and our method (right). Off-diagonal cells are errors; the diagonal is gray.}
+\caption{Confusion matrices summed over five seeds: grayscale input (left, 648 errors) and our method (right, 413 errors). Off-diagonal cells are errors; the diagonal is gray.}
 \label{fig:conf}
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{generated/fig_failures.png}
-\caption{The 50 most confident errors of our method (seed 0): true$\to$predicted digit and assigned group.}
+\caption{The 50 most confident errors of our method (run seed 0): true$\to$predicted digit and assigned group, as seen by the network.}
 \label{fig:fail}
 \end{figure}
 
 \subsection{What did not work}
-\todo{Report the variants that did not help, honestly.}
+Binarisation did not help the pretrained ResNet-18. Histogram equalisation, Niblack, the fixed threshold and morphological cleaning all lowered or did not change accuracy, and polarity correction was unnecessary on this split. Re-thresholding after resizing, a step we added to keep inputs strictly binary, was slightly harmful.
 
 %=====================================================================
 \section{Conclusion}
 %=====================================================================
-\todo{What we found, in numbers.}
+On NumtaDB sources never seen in training, binarising the input with Otsu's method raised a small CNN from 97.96\% to 98.70\% and removed a third of its errors; global and Sauvola thresholds did as well, while Niblack, a fixed threshold and histogram equalisation hurt. The gain did not carry over to a pretrained ResNet-18, which was the best model with or without binarisation. For a lightweight recogniser that must work on new forms and scanners, a standard global threshold is a cheap and effective step; for a pretrained network it can be skipped.
 
-\emph{Limitations.} NumtaDB has only five labelled sources, so our test set covers two collections from one group seed; another seed would test different sources. The sample is capped at 6{,}000 images per source. We used one input size, no augmentation and no bounding-box cropping, and did not tune the binariser parameters. Source e was binarised by its creators, so binarisation cannot change it. \todo{add what the failure analysis shows}
+\emph{Limitations.} NumtaDB has only five labelled sources, so our test set covers two collections from one group seed; another seed would test different sources. The sample is capped at 6{,}000 images per source. We used one input size, no augmentation and no bounding-box cropping, and did not tune the binariser parameters. Source e was binarised by its creators, so binarisation cannot change it. We had no validation set, so no setting was tuned; the logistic baseline used raw pixels only. Several test images contain parts of two digits, which caps the achievable accuracy.
 
 \section*{Use of AI}
 We used an AI assistant (Claude) to help write code and to improve the English of this report. All experiments were run by the authors; every number comes from the files in the repository's \texttt{results/} folder.

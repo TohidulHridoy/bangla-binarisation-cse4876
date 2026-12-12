@@ -2,7 +2,7 @@
   "name": "exp02_pre_adaptive_morph",
   "preprocessing": "adaptive_morph",
   "model": "smallcnn",
-  "group_seed": 0,
+  "group_seed": 514,
   "seeds": [
     0,
     1,

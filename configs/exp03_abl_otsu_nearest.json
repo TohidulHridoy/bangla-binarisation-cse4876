@@ -2,7 +2,7 @@
   "name": "exp03_abl_otsu_nearest",
   "preprocessing": "otsu_nearest",
   "model": "smallcnn",
-  "group_seed": 0,
+  "group_seed": 514,
   "seeds": [
     0,
     1,

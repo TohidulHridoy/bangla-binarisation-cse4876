@@ -1,0 +1,36 @@
+rows in predictions.csv : 6356
+n_test in manifest      : 6356  -> OK
+
+metric        in manifest   recomputed
+accuracy         0.986627     0.986627  OK
+macro_f1         0.986626     0.986626  OK
+precision        0.986638     0.986638  OK
+recall           0.986652     0.986652  OK
+
+verdict: consistent
+
+confusion matrix (rows = true, cols = predicted)
+[[660   1   0   2   1   1   0   1   0   0]
+ [  1 628   3   0   6   0   0   0   0  10]
+ [  0   1 614   1   2   0   0   0   5   1]
+ [  0   0   0 648   2   1   2   0   0   0]
+ [  1   3   0   0 628   2   0   2   0   0]
+ [  4   0   1   0   7 624   3   1   0   0]
+ [  0   2   1   3   0   3 624   0   0   0]
+ [  1   0   1   0   0   1   0 610   0   1]
+ [  0   0   0   0   0   0   0   0 639   0]
+ [  0   6   0   0   1   0   0   0   0 596]]
+
+85 wrong out of 6356. The 10 most confident mistakes:
+   d/d09465.png                 true 3  predicted 4  p=1.000
+   d/d06505.png                 true 2  predicted 8  p=1.000
+   d/d05798.png                 true 2  predicted 4  p=1.000
+   d/d02693.png                 true 2  predicted 4  p=1.000
+   d/d07753.png                 true 3  predicted 4  p=1.000
+   d/d00872.png                 true 2  predicted 8  p=0.998
+   b/b00133.png                 true 7  predicted 2  p=0.997
+   b/b00165.png                 true 1  predicted 9  p=0.996
+   d/d05416.png                 true 4  predicted 1  p=0.992
+   d/d05705.png                 true 1  predicted 4  p=0.991
+
+Open these images. Section 8 of the instructions: sort them into groups and count them.
