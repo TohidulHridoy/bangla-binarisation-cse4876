@@ -1,0 +1,6 @@
+{
+  "accuracy": 0.101951,
+  "macro_f1": 0.018504,
+  "precision": 0.010195,
+  "recall": 0.1
+}

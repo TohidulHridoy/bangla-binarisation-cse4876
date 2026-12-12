@@ -1,0 +1,22 @@
+{
+  "name": "exp00_logistic",
+  "preprocessing": "otsu",
+  "model": "logistic",
+  "group_seed": 514,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "canvas": 180,
+  "max_per_source": 6000,
+  "n_classes": 10,
+  "epochs": 12,
+  "batch": 128,
+  "lr": 0.001,
+  "max_lr": 0.003,
+  "weight_decay": 0.01,
+  "note": "Classical baseline from the course: Otsu (Lab 7), 16x16 INTER_AREA pixels (Lab 1), logistic regression."
+}
